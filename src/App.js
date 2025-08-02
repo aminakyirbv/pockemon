@@ -1,25 +1,33 @@
-import logo from './logo.svg';
+import React, { useEffect, useState } from 'react';
 import './App.css';
 
 function App() {
+  const [pokemons, setPokemons] = useState([]);
+
+  useEffect(() => {
+    fetch('https://pokeapi.co/api/v2/pokemon?limit=10')
+      .then(res => res.json())
+      .then(data => {
+        const urls = data.results.map(p => p.url);
+        Promise.all(urls.map(url => fetch(url).then(res => res.json())))
+          .then(fullData => setPokemons(fullData));
+      });
+  }, []);
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <h1>Pokemon List</h1>
+      <div className="card-container">
+        {pokemons.map(pokemon => (
+          <div key={pokemon.id} className="card">
+            <img src={pokemon.sprites.front_default} alt={pokemon.name} />
+            <h3>{pokemon.name}</h3>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
 export default App;
+
